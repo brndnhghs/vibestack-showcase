@@ -1,0 +1,680 @@
+shell-init: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+chdir: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+shell-init: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+chdir: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+shell-init: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+chdir: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+shell-init: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+chdir: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+shell-init: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+chdir: error retrieving current directory: getcwd: cannot access parent directories: Interrupted system call
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibeStack — Capability Explorer for 60+ Vibe-Coding Resources</title>
+<meta name="description" content="An interactive showcase of every UI, animation, shader, 3D, glass, icon, font, inspiration and AI tool in the vibe-coding-resources catalog." />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+:root{
+  --bg:#06070e; --bg-2:#0a0c18; --fg:#eef1ff; --fg-soft:#9aa3c7;
+  --accent:#7c5cff; --accent-2:#19d3da; --accent-3:#ff5c9d; --accent-4:#ffd166;
+  --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.10);
+  --glass:rgba(255,255,255,.055); --glass-brd:rgba(255,255,255,.12);
+  --radius:22px; --maxw:1180px; --shadow:0 30px 80px -30px rgba(0,0,0,.7);
+}
+html[data-theme=light]{
+  --bg:#f5f6fb; --bg-2:#eef0f8; --fg:#0c0e1a; --fg-soft:#5a627f;
+  --card:rgba(12,14,26,.035); --card-brd:rgba(12,14,26,.10);
+  --glass:rgba(255,255,255,.72); --glass-brd:rgba(12,14,26,.10);
+  --shadow:0 30px 80px -36px rgba(40,40,90,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"General Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;transition:background .4s,color .4s;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Clash Display",system-ui,sans-serif;letter-spacing:-.025em;font-weight:600}
+a{color:inherit}
+::selection{background:var(--accent);color:#fff}
+
+/* cursor */
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9000;border-radius:50%;mix-blend-mode:difference;opacity:0;transition:opacity .3s}
+.cursor-dot{width:8px;height:8px;background:#fff;transform:translate(-50%,-50%)}
+.cursor-ring{width:34px;height:34px;border:1.5px solid #fff;transform:translate(-50%,-50%)}
+@media(hover:hover){.cursor-dot,.cursor-ring{opacity:1}}
+
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));z-index:1001;transition:width .1s linear}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1180px,calc(100% - 28px));display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--glass);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--glass-brd);border-radius:999px;z-index:100}
+.brand{font-family:"Clash Display";font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.brand .spark{width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,var(--accent),var(--accent-2));transform:rotate(45deg);box-shadow:0 0 16px var(--accent)}
+nav .links{display:flex;gap:4px;margin-left:auto}
+nav .links a{padding:8px 13px;border-radius:999px;text-decoration:none;color:var(--fg-soft);font-size:.86rem;font-weight:500;transition:.2s}
+nav .links a:hover,nav .links a.active{color:var(--fg);background:var(--card)}
+.theme-btn{cursor:pointer;border:1px solid var(--glass-brd);background:var(--card);color:var(--fg);width:38px;height:38px;border-radius:50%;font-size:1rem;display:grid;place-items:center;transition:.2s}
+.theme-btn:hover{border-color:var(--accent);transform:rotate(20deg)}
+@media(max-width:820px){nav .links{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;padding:140px 20px 90px;overflow:hidden}
+#shaderCanvas{position:absolute;inset:0;width:100%;height:100%}
+.shader-fallback{position:absolute;inset:-25%;background:radial-gradient(40% 50% at 20% 30%,rgba(124,92,255,.55),transparent 60%),radial-gradient(45% 55% at 80% 25%,rgba(25,211,218,.45),transparent 60%),radial-gradient(50% 60% at 60% 82%,rgba(255,92,157,.40),transparent 60%);filter:blur(50px);animation:floaty 14s ease-in-out infinite}
+@keyframes floaty{50%{transform:translate(2%,-2%) scale(1.05)}}
+.hero-inner{position:relative;z-index:2;max-width:880px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-brd);font-size:.8rem;color:var(--fg-soft);backdrop-filter:blur(10px);margin-bottom:26px}
+.eyebrow b{color:var(--accent-2);font-weight:600}
+.hero h1{font-size:clamp(2.7rem,8vw,5.6rem);line-height:.98;margin-bottom:18px}
+.hero h1 .grad{background:linear-gradient(110deg,var(--accent),var(--accent-2) 45%,var(--accent-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(1rem,2.4vw,1.25rem);color:var(--fg-soft);max-width:620px;margin:0 auto 34px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{padding:13px 24px;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.25s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(120deg,var(--accent),var(--accent-3));color:#fff;box-shadow:0 10px 40px -10px var(--accent)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 50px -12px var(--accent)}
+.btn-ghost{background:var(--glass);border-color:var(--glass-brd);color:var(--fg);backdrop-filter:blur(10px)}
+.btn-ghost:hover{border-color:var(--accent)}
+.hero-stats{display:flex;gap:30px;justify-content:center;margin-top:48px;flex-wrap:wrap}
+.hero-stats .stat{text-align:center}
+.hero-stats .num{font-family:"Clash Display";font-size:2rem;font-weight:700;background:linear-gradient(120deg,var(--accent-2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-stats .lbl{font-size:.78rem;color:var(--fg-soft);letter-spacing:.04em;text-transform:uppercase}
+
+/* prompt card (mandatory) */
+.prompt-card{position:relative;z-index:2;max-width:760px;margin:54px auto 0;text-align:left;background:var(--glass);border:1px solid var(--glass-brd);border-radius:18px;backdrop-filter:blur(16px);overflow:hidden}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--card-brd);font-size:.8rem;color:var(--fg-soft)}
+.prompt-head .tag{display:inline-flex;align-items:center;gap:6px;color:var(--accent-2);font-weight:600}
+.prompt-head .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px var(--accent-2)}
+.copy-btn{cursor:pointer;border:1px solid var(--glass-brd);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:8px;font-size:.78rem;font-weight:600;transition:.2s}
+.copy-btn:hover{border-color:var(--accent-2)}
+.prompt-body{padding:16px;font-family:"Satoshi",ui-monospace,monospace;font-size:.9rem;color:var(--fg);white-space:pre-wrap;line-height:1.55}
+
+/* sections */
+section.block{padding:84px 20px;max-width:var(--maxw);margin:0 auto}
+.sec-head{margin-bottom:30px}
+.sec-head .kicker{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);font-weight:600}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.8rem);margin:6px 0 8px}
+.sec-head p{color:var(--fg-soft);max-width:640px}
+
+/* controls */
+.controls{position:sticky;top:84px;z-index:50;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:30px;padding:14px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(16px)}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:12px;background:var(--card);border:1px solid var(--card-brd)}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--fg);font-size:.95rem;font-family:inherit}
+.search input::placeholder{color:var(--fg-soft)}
+.search svg{flex:none;opacity:.6}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.chip{cursor:pointer;padding:9px 15px;border-radius:999px;font-size:.82rem;font-weight:500;background:var(--card);border:1px solid var(--card-brd);color:var(--fg-soft);transition:.2s;white-space:nowrap}
+.chip:hover{color:var(--fg);border-color:var(--accent)}
+.chip.active{background:linear-gradient(120deg,var(--accent),var(--accent-3));color:#fff;border-color:transparent}
+.count-pill{font-size:.8rem;color:var(--fg-soft);margin-left:auto;white-space:nowrap}
+
+/* card grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.card{position:relative;padding:24px;border-radius:var(--radius);background:var(--card);border:1px solid var(--card-brd);backdrop-filter:blur(10px);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;overflow:hidden;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:10px}
+.card:hover{transform:translateY(-8px);border-color:var(--accent);box-shadow:var(--shadow)}
+.card::before{content:"";position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-20deg);transition:left .6s}
+.card:hover::before{left:130%}
+.card .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);font-weight:600}
+.card h3{font-size:1.18rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card .arrow{opacity:0;transform:translateX(-6px);transition:.25s;color:var(--accent)}
+.card:hover .arrow{opacity:1;transform:none}
+.card p{color:var(--fg-soft);font-size:.88rem}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.card .tg{font-size:.7rem;padding:3px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--card-brd);color:var(--fg-soft)}
+.card .open-hint{position:absolute;bottom:14px;right:16px;font-size:.72rem;color:var(--fg-soft);opacity:0;transition:.25s}
+.card:hover .open-hint{opacity:.85}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+
+/* three + map */
+.three-wrap{position:relative;min-height:78vh;display:grid;place-items:center;border-radius:28px;overflow:hidden;border:1px solid var(--card-brd);background:#04050a}
+#threeCanvas{position:absolute;inset:0;width:100%;height:100%}
+.three-overlay{position:relative;z-index:2;text-align:center;pointer-events:none;padding:20px}
+.three-overlay h2{font-size:clamp(1.8rem,4vw,2.8rem)}
+.three-overlay p{color:var(--fg-soft);margin-top:8px}
+.three-hud{position:absolute;bottom:18px;left:18px;z-index:3;display:flex;gap:8px;flex-wrap:wrap}
+.hud-btn{cursor:pointer;pointer-events:auto;padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--glass);border:1px solid var(--glass-brd);color:var(--fg);backdrop-filter:blur(10px);transition:.2s}
+.hud-btn:hover{border-color:var(--accent)}
+.map-wrap{position:relative;height:520px;border-radius:28px;overflow:hidden;border:1px solid var(--card-brd)}
+#map{position:absolute;inset:0;width:100%;height:100%;background:#0b0d16}
+.leaflet-container{background:#0b0d16;font-family:"General Sans",sans-serif}
+#map .cursor-dot,#map .cursor-ring{display:none}
+.map-legend{position:absolute;bottom:16px;right:16px;z-index:500;background:var(--glass);border:1px solid var(--glass-brd);border-radius:12px;padding:10px 14px;backdrop-filter:blur(12px);font-size:.8rem;color:var(--fg-soft);max-width:240px}
+
+/* modal */
+.modal-back{position:fixed;inset:0;z-index:8000;background:rgba(3,4,10,.7);backdrop-filter:blur(8px);display:none;opacity:0;transition:opacity .3s;padding:40px 18px;overflow-y:auto}
+.modal-back.open{display:block;opacity:1}
+.modal{position:relative;max-width:920px;margin:0 auto;background:var(--bg-2);border:1px solid var(--card-brd);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;transform:translateY(20px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.modal-back.open .modal{transform:none}
+.modal-hero{padding:30px 32px;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(25,211,218,.12));border-bottom:1px solid var(--card-brd);position:relative;overflow:hidden}
+.modal-hero .mcat{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);font-weight:600}
+.modal-hero h2{font-size:clamp(1.6rem,4vw,2.4rem);margin:6px 0 10px}
+.modal-hero p{color:var(--fg-soft);max-width:600px}
+.modal-hero .mlink{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:10px 18px;border-radius:999px;background:linear-gradient(120deg,var(--accent),var(--accent-3));color:#fff;font-weight:600;text-decoration:none;font-size:.88rem}
+.modal-close{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--glass-brd);background:var(--glass);color:var(--fg);cursor:pointer;font-size:1.1rem;display:grid;place-items:center;transition:.2s}
+.modal-close:hover{border-color:var(--accent);transform:rotate(90deg)}
+.modal-body{padding:26px 32px 34px}
+.mprompt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--card-brd);border-radius:14px;padding:14px 16px;margin-bottom:26px}
+.mprompt .pb{flex:1;font-family:"Satoshi",ui-monospace,monospace;font-size:.85rem;white-space:pre-wrap;line-height:1.5;color:var(--fg)}
+.mprompt .copy-btn{flex:none}
+.gallery-label{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-soft);font-weight:600;margin:8px 0 14px;display:flex;align-items:center;gap:8px}
+.gallery-label::after{content:"";flex:1;height:1px;background:var(--card-brd)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:30px}
+.tile{border-radius:16px;background:var(--card);border:1px solid var(--card-brd);overflow:hidden;transition:.25s;display:flex;flex-direction:column}
+.tile:hover{border-color:var(--accent);transform:translateY(-4px)}
+.tile .stage{flex:1;min-height:96px;display:grid;place-items:center;padding:14px;position:relative;overflow:hidden}
+.tile .tname{font-size:.74rem;font-weight:600;padding:9px 11px;border-top:1px solid var(--card-brd);background:var(--bg)}
+.tile .tname small{display:block;color:var(--fg-soft);font-weight:400;font-size:.68rem}
+.render-err{font-size:.7rem;color:var(--accent-3);padding:14px;text-align:center}
+
+/* live tile content */
+.demo-btn{padding:9px 16px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;border:1px solid var(--card-brd);background:var(--glass);color:var(--fg);transition:.18s}
+.demo-btn:hover{transform:scale(1.05)}
+.demo-btn.grad{background:linear-gradient(120deg,var(--accent),var(--accent-2));border:none;color:#fff}
+.demo-btn.outline{border:2px solid var(--accent);background:transparent;color:var(--accent)}
+.demo-btn.ghost{background:transparent}
+.demo-btn.pill{border-radius:999px}
+.demo-btn.danger{background:var(--accent-3);border:none;color:#fff}
+.live-icon{width:42px;height:42px;color:var(--accent-2)}
+.live-svg{width:54px;height:54px}
+.hover-box{width:80px;height:80px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-3));display:grid;place-items:center;color:#fff;font-weight:700;transition:.3s;cursor:pointer}
+.shader-mini{border-radius:12px;width:100%;height:100%;min-height:90px;display:block}
+.font-spec{font-size:1.5rem;line-height:1.1;text-align:center;padding:8px 4px}
+.glass-mini{width:100%;height:100%;min-height:90px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(8px);display:grid;place-items:center;font-size:.8rem;color:var(--fg-soft)}
+.map-mini{width:100%;height:100%;min-height:90px;border-radius:12px;background:repeating-linear-gradient(45deg,#11131f,#11131f 8px,#151827 8px,#151827 16px);position:relative;overflow:hidden}
+.map-mini::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(124,92,255,.4),transparent 60%)}
+.map-pin{position:absolute;top:50%;left:50%;width:12px;height:12px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 6px rgba(25,211,218,.25);transform:translate(-50%,-50%)}
+.icon-chip{width:54px;height:54px;border-radius:14px;background:var(--glass);border:1px solid var(--card-brd);display:grid;place-items:center;color:var(--fg)}
+.ai-mini{width:100%;height:100%;min-height:90px;border-radius:12px;background:linear-gradient(135deg,#1a1130,#0d1f2e);display:grid;place-items:center;position:relative;overflow:hidden;color:#fff;font-size:.78rem;text-align:center;padding:6px}
+.ai-mini::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(124,92,255,.5),transparent 55%),radial-gradient(circle at 70% 70%,rgba(255,92,157,.4),transparent 55%)}
+.ai-mini span{position:relative;z-index:1}
+.three-mini{width:100%;height:100%;min-height:90px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#1b1340,#06070e 70%);display:grid;place-items:center}
+.font-card{padding:10px;text-align:center}
+.font-card .big{font-size:1.7rem}
+.font-card .small{font-size:.7rem;color:var(--fg-soft)}
+
+/* footer */
+footer{padding:70px 20px 50px;max-width:var(--maxw);margin:0 auto;border-top:1px solid var(--card-brd)}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:30px}
+.foot-col h4{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);margin-bottom:12px}
+.foot-col a{display:block;color:var(--fg-soft);text-decoration:none;padding:4px 0;font-size:.86rem;transition:.2s}
+.foot-col a:hover{color:var(--fg);transform:translateX(3px)}
+.foot-note{margin-top:40px;padding-top:24px;border-top:1px solid var(--card-brd);color:var(--fg-soft);font-size:.82rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+::view-transition-old(root),::view-transition-new(root){animation:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);z-index:9500;background:var(--accent);color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:.86rem;opacity:0;transition:.3s;box-shadow:0 10px 40px -8px var(--accent)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="cursor-dot"></div><div class="cursor-ring"></div>
+
+<nav>
+  <div class="brand"><span class="spark"></span>VibeStack</div>
+  <div class="links">
+    <a href="#explorer" data-spy="explorer">Explorer</a>
+    <a href="#live" data-spy="live">Live Demos</a>
+    <a href="#three" data-spy="three">3D</a>
+    <a href="#maps" data-spy="maps">Maps</a>
+    <a href="#footer" data-spy="footer">Index</a>
+  </div>
+  <button class="theme-btn" id="themeBtn" title="Toggle theme">🌙</button>
+</nav>
+
+<header class="hero">
+  <div class="shader-fallback" id="shaderFallback"></div>
+  <canvas id="shaderCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="eyebrow">📚 <b>vibe-coding-resources</b> — 60+ tools, one live page</div>
+    <h1>Every <span class="grad">vibe-coding</span> resource,<br/>interactive.</h1>
+    <p class="lead">A capability explorer for the entire catalog — UI kits, animations, shaders, 3D, glass, icons, fonts, inspiration &amp; AI tools. Click any card for a live tile gallery of real examples you can read and play with.</p>
+    <div class="hero-cta">
+      <a href="#explorer" class="btn btn-primary">Explore the catalog →</a>
+      <a href="#live" class="btn btn-ghost">See live demos</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Sources</div></div>
+      <div class="stat"><div class="num">9</div><div class="lbl">Categories</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Live WebGL/Map</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Build steps</div></div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-head">
+        <span class="tag">LLM PROMPT · THIS PAGE</span>
+        <button class="copy-btn" data-copy="pagePrompt">Copy</button>
+      </div>
+      <div class="prompt-body" id="pagePrompt">Build me a self-contained landing page using the vibe-coding-resources catalog: a real WebGL gradient hero shader, glassmorphic cards with sheen-sweep hover, scroll-reveal via IntersectionObserver, a live Three.js 3D section, a token-free Leaflet map, a custom cursor, and a View-Transitions theme toggle. Pull component/animation/shader inspiration from 21st.dev, Aceternity UI, Magic UI, Motion, ShaderGradient, and Fontshare.</div>
+    </div>
+  </div>
+</header>
+
+<section class="block" id="explorer">
+  <div class="sec-head">
+    <div class="kicker">Capability Explorer</div>
+    <h2>All 60+ sources, one searchable grid</h2>
+    <p>Filter by category, search by name, and click any card to open a modal packed with live example tiles generated for that source. Real, self-demonstrating mini-widgets — not screenshots.</p>
+  </div>
+
+  <div class="controls">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="search" type="text" placeholder="Search 60+ tools — try 'shader', 'fonts', '3D', 'motion'…" />
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="count-pill" id="countPill"></div>
+  </div>
+
+  <div class="grid" id="cardGrid"></div>
+</section>
+
+<section class="block" id="live">
+  <div class="sec-head">
+    <div class="kicker">Live Signatures</div>
+    <h2>Real WebGL, real 3D, real map</h2>
+    <p>These three are the catalog's headline vibes reproduced for real — ShaderGradient's animated hero, a live Three.js torus knot (drag it), and a token-free Leaflet + OpenStreetMap embed (mapcn is cited only as the React/Mapbox wrapper, since it needs a token).</p>
+  </div>
+</section>
+
+<section class="block" id="three" style="padding-top:0">
+  <div class="three-wrap">
+    <canvas id="threeCanvas"></canvas>
+    <div class="three-overlay"><h2>Live 3D Torus Knot</h2><p>Drag to rotate · emissive hue cycles. Three.js r128.</p></div>
+    <div class="three-hud">
+      <button class="hud-btn" data-form="knot">Torus Knot</button>
+      <button class="hud-btn" data-form="box">Box</button>
+      <button class="hud-btn" data-form="sphere">Sphere</button>
+      <button class="hud-btn" data-form="torus">Torus</button>
+      <button class="hud-btn" data-speed="0.4">Slow</button>
+      <button class="hud-btn" data-speed="1">Normal</button>
+      <button class="hud-btn" data-speed="2.4">Fast</button>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="maps">
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-legend">Token-free Leaflet + OpenStreetMap. <b>mapcn</b> (catalog → Maps) is a React/Mapbox wrapper requiring a token, so it's cited as the wrapper, not embedded.</div>
+  </div>
+</section>
+
+<footer id="footer">
+  <div class="foot-grid" id="footGrid"></div>
+  <div class="foot-note">
+    <span>Built from the <b>vibe-coding-resources</b> skill catalog · single self-contained HTML file · no build step.</span>
+    <span>Fonts: Fontshare · 3D: Three.js · Map: Leaflet/OSM</span>
+  </div>
+</footer>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+/* ===================== ERROR COLLECTOR (debug) ===================== */
+window.__loadErrs=[];
+window.addEventListener('error',e=>{window.__loadErrs.push((e.message||'err')+' @ '+(e.filename||'')+':'+(e.lineno||''));});
+window.addEventListener('unhandledrejection',e=>{window.__loadErrs.push('REJECT: '+((e.reason&&e.reason.message)||e.reason));});
+
+/* ===================== EARLY ELEMENT REFS (avoid TDZ in openModal) ===================== */
+const modalBack=document.getElementById('modalBack');
+const modal=document.getElementById('modal');
+
+/* IntersectionObserver must exist before render() runs (render() is called above its source position) */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.1});
+
+/* ===================== DATA ===================== */
+const CATS = ["UI Libraries","Motion & Animations","Micro Interactions","Shaders & Effects","Three.js","Glass / Textures","Icons Fonts Assets","Inspiration","AI Tools"];
+
+const DATA = [
+  // UI Libraries
+  {id:"21stdev",cat:"UI Libraries",name:"21st dev",url:"https://21st.dev",blurb:"Marketplace of community React + Tailwind components you copy straight into your project.",tags:["React","Tailwind","Components"],examples:["Buttons","Cards","Hero","Nav","Modals"]},
+  {id:"aceternity",cat:"UI Libraries",name:"Aceternity UI",url:"https://ui.aceternity.com",blurb:"Tailwind + Framer Motion components with that signature smooth motion feel.",tags:["Tailwind","Framer Motion"],examples:["Spotlight","3D Card","Aurora","Tabs","Infinite Scroll"]},
+  {id:"animateui",cat:"UI Libraries",name:"Animate UI",url:"https://animate-ui.com",blurb:"Animated, accessible React components built on Radix + Framer Motion.",tags:["React","Accessible"],examples:["Accordion","Dialog","Tooltip","Toast","Drawer"]},
+  {id:"cultui",cat:"UI Libraries",name:"Cult UI",url:"https://www.cult-ui.com",blurb:"Shadcn UI components, blocks & templates — copy-paste and ship.",tags:["shadcn","Templates"],examples:["Pricing","Sidebar","Auth","Blog","CTA"]},
+  {id:"eldora",cat:"UI Libraries",name:"Eldora UI",url:"https://www.eldoraui.site",blurb:"Animated Tailwind components with a polished, slightly editorial vibe.",tags:["Tailwind","Animated"],examples:["Stats","Features","Testimonial","Glow","Grid"]},
+  {id:"fancy",cat:"UI Libraries",name:"Fancy Components",url:"https://www.fancycomponents.dev",blurb:"A growing collection of tasteful, copy-paste components.",tags:["Components"],examples:["Glass","Neumorph","Blob","Outline","Marquee"]},
+  {id:"heroui",cat:"UI Libraries",name:"HeroUI",url:"https://www.heroui.com",blurb:"(formerly NextUI) a complete React + Tailwind component library.",tags:["React","Library"],examples:["Button","Input","Select","DatePicker","Table"]},
+  {id:"kibo",cat:"UI Libraries",name:"Kibo UI",url:"https://www.kibo-ui.com",blurb:"Copy-paste block components for fast, consistent layouts.",tags:["Blocks","Tailwind"],examples:["Hero","Features","Pricing","FAQ","Footer"]},
+  {id:"lightswind",cat:"UI Libraries",name:"Lightswind",url:"https://lightswind.com",blurb:"Animated React components with light, breezy motion.",tags:["React","Animated"],examples:["Bento","Reveal","Marquee","Badge","Card"]},
+  {id:"lunar",cat:"UI Libraries",name:"Lunar UI",url:"https://lunarui.dev",blurb:"Tailwind CSS components with a calm, lunar aesthetic.",tags:["Tailwind"],examples:["Calendar","Clock","Date Strip","Card","Form"]},
+  {id:"magicui",cat:"UI Libraries",name:"Magic UI",url:"https://magicui.design",blurb:"Animated 'magic' Tailwind components — the marquee of the catalog.",tags:["Tailwind","Magic"],examples:["Marquee","Shimmer","Ripple","Blur Fade","Number Ticker"]},
+  {id:"mvpblocks",cat:"UI Libraries",name:"MVP Blocks",url:"https://blocks.mvp-subha.me",blurb:"Marketing / landing blocks to assemble a site in minutes.",tags:["Marketing","Blocks"],examples:["Landing","Features","Pricing","CTA","Newsletter"]},
+  {id:"reactbits",cat:"UI Libraries",name:"React Bits",url:"https://reactbits.dev",blurb:"Animated React components — text, backgrounds, animations.",tags:["React","Animated"],examples:["Text Anim","Background","Card","Decay","Magnet"]},
+  {id:"reverseui",cat:"UI Libraries",name:"Reverse UI",url:"https://reui.io",blurb:"Free shadcn UI components & blocks (ReUI).",tags:["shadcn","Free"],examples:["Toggle","Stepper","Dropdown","Toast","Command"]},
+  {id:"skiper",cat:"UI Libraries",name:"Skiper UI",url:"https://skiper-ui.com",blurb:"Uncommon components for shadcn/ui — the ones you can't find elsewhere.",tags:["shadcn","Uncommon"],examples:["Scroll Spy","Spotlight","Carousel","Rating","Tree"]},
+  {id:"smoothui",cat:"UI Libraries",name:"SmoothUI",url:"https://smoothui.dev",blurb:"Smooth React UI components with buttery transitions.",tags:["React","Smooth"],examples:["Switch","Slider","Tabs","Sheet","Tooltip"]},
+  {id:"uilayouts",cat:"UI Libraries",name:"UI Layouts",url:"https://github.com/ui-layouts/uilayouts",blurb:"Layout components for composing app shells quickly.",tags:["Layout","GitHub"],examples:["Sidebar","Split","Masonry","Stack","Grid"]},
+  {id:"voxlet",cat:"UI Libraries",name:"Voxlet UI",url:"https://voxlet-ui.vercel.app",blurb:"Animated React + Tailwind components with a friendly energy.",tags:["React","Tailwind"],examples:["Button","Card","Banner","Input","Avatar"]},
+  {id:"watermelon",cat:"UI Libraries",name:"Watermelon UI",url:"https://ui.watermelon.sh",blurb:"UI components — clean and ready to drop in.",tags:["Components"],examples:["Button","Card","Modal","Alert","Tag"]},
+
+  // Motion & Animations
+  {id:"animmaster",cat:"Motion & Animations",name:"Animmaster Lib",url:"https://animmasterlib.dev",blurb:"Animation library for declarative, reusable motion.",tags:["Library"],examples:["Fade","Slide","Scale","Spring","Stagger"]},
+  {id:"autoanimate",cat:"Motion & Animations",name:"AutoAnimate",url:"https://auto-animate.formkit.com",blurb:"One-line automatic UI motion — add it and elements animate on change.",tags:["Zero-config"],examples:["List add","List remove","Reorder","Form error","Toggle"]},
+  {id:"haptics",cat:"Motion & Animations",name:"haptics (lochie)",url:"https://github.com/lochie/web-haptics",blurb:"Haptic feedback for mobile web via the Vibration API.",tags:["Mobile","GitHub"],examples:["Tap buzz","Long press","Success","Error","Pattern"]},
+  {id:"makeanimated",cat:"Motion & Animations",name:"Make It Animated",url:"https://makeitanimated.dev",blurb:"Curated animation resources and techniques.",tags:["Resources"],examples:["Easing","Loop","Path","Morph","Scroll"]},
+  {id:"motion",cat:"Motion & Animations",name:"Motion",url:"https://motion.dev",blurb:"Framer Motion animation primitives (NOT motion.so).",tags:["Framer Motion"],examples:["Spring","Layout","Drag","AnimatePresence","Gestures"]},
+  {id:"reactgenie",cat:"Motion & Animations",name:"React Genie",url:"https://github.com/kitze/react-genie",blurb:"React components that animate elements with minimal code.",tags:["React","GitHub"],examples:["Float","Wobble","Pop","Rotate","Pulse"]},
+  {id:"useanimations",cat:"Motion & Animations",name:"UseAnimations",url:"https://useanimations.com",blurb:"Animated icons & animation hooks you can drop in.",tags:["Icons","Hooks"],examples:["Spinner","Heart","Check","Menu","Load"]},
+  {id:"motionso",cat:"Motion & Animations",name:"motion.so",url:"https://motion.so",blurb:"AI agent that turns a sentence into a motion-graphics video (NOT Motion).",tags:["AI","Video"],examples:["'Logo reveal'","'Lower third'","'Promo loop'","'Title card'","'Transition'"]},
+
+  // Micro Interactions
+  {id:"csshover",cat:"Micro Interactions",name:"110+ CSS Hover Effects",url:"https://freefrontend.com/css-hover-effects",blurb:"100+ pure-CSS hover examples to crib from.",tags:["CSS","Hover"],examples:["Lift","Glow","Sheen","Zoom","Outline"]},
+  {id:"cursify",cat:"Micro Interactions",name:"Cursify",url:"https://cursify.vercel.app",blurb:"Custom cursor effects — trails, magnets, blends.",tags:["Cursor"],examples:["Dot+ring","Magnet","Mix-blend","Trail","Emoji"]},
+  {id:"themetoggle",cat:"Micro Interactions",name:"Theme Toggle (View Transitions)",url:"https://theme-toggle.rdsx.dev",blurb:"Theme swap via the View Transitions API — circular / clip-path / gif masks.",tags:["Theme","View Transitions"],examples:["Circular","Clip-path","GIF mask","Slide","Fade"]},
+
+  // Shaders & Effects
+  {id:"gradii",cat:"Shaders & Effects",name:"Gradii",url:"https://peerlist.io/kshvbgde/project/gradii",blurb:"Gradient generator with fine control.",tags:["Gradient"],examples:["Linear","Radial","Mesh","Conic","Angular"]},
+  {id:"papergrain",cat:"Shaders & Effects",name:"Paper Grain Gradient",url:"https://shaders.paper.design/grain-gradient",blurb:"Grainy paper gradient — that tactile risograph look.",tags:["Grain","Paper"],examples:["Warm grain","Cool grain","Dots","Noise","Risograph"]},
+  {id:"photogradient",cat:"Shaders & Effects",name:"PhotoGradient",url:"https://photogradient.com",blurb:"Image-to-mesh gradient — derive palettes from photos.",tags:["Image","Mesh"],examples:["Sunset","Forest","Ocean","Urban","Portrait"]},
+  {id:"patterncraft",cat:"Shaders & Effects",name:"PatternCraft",url:"https://github.com/megh-bari/pattern-craft",blurb:"Professional background patterns, generated.",tags:["Patterns","GitHub"],examples:["Dots","Grid","Waves","Zigzag","Cross"]},
+  {id:"shadergradient",cat:"Shaders & Effects",name:"ShaderGradient",url:"https://shadergradient.co",blurb:"Animated shader gradient backgrounds (powers this hero).",tags:["Shader","WebGL"],examples:["Aurora","Plasma","Nebula","Wave","Mesh"]},
+  {id:"shaderscom",cat:"Shaders & Effects",name:"Shaders",url:"https://shaders.com",blurb:"Web shader design platform — component library + editor.",tags:["Shaders","Editor"],examples:["Editor","Preset","Component","Tunnel","Liquid"]},
+
+  // Three.js
+  {id:"threetext",cat:"Three.js",name:"countertype three-text",url:"https://countertype.com/tools/three-text/demo",blurb:"3D text tool for Three.js — extruded, animated type.",tags:["3D Text"],examples:["Extrude","Bevel","Wave","Outline","Spin"]},
+  {id:"webgpuwater",cat:"Three.js",name:"WebGPU Water",url:"https://jeantimex.github.io/webgpu-water",blurb:"WebGPU water simulation — real-time ripples.",tags:["WebGPU","Water"],examples:["Ripple","Splash","Caustics","Calm","Storm"]},
+  {id:"wigglebones",cat:"Three.js",name:"Wiggle Bones",url:"https://wiggle.three.tools",blurb:"Bone-wiggle helper for lively 3D character motion.",tags:["Bones","Rig"],examples:["Wiggle","Follow","Spring","Idle","Jelly"]},
+
+  // Glass / Textures
+  {id:"liquidglass",cat:"Glass / Textures",name:"Liquid Glass JS",url:"https://github.com/dashersw/liquid-glass-js",blurb:"Liquid-glass effect library à la Apple's glass UI.",tags:["Glass","GitHub"],examples:["Refraction","Blur","Displace","Edge","Frost"]},
+  {id:"snipzy",cat:"Glass / Textures",name:"Snipzy Liquid Glass",url:"https://www.reddit.com/r/webdev/comments/1lblqlu/i_made_10_apple_liquid_glass_code_snippets",blurb:"10 Apple liquid-glass code snippets (community post).",tags:["Glass","Snippets"],examples:["Card","Nav","Button","Panel","Modal"]},
+  {id:"specy",cat:"Glass / Textures",name:"Specy Liquid Glass",url:"https://liquid-glass.specy.app",blurb:"Liquid-glass demo / effect showcase.",tags:["Glass","Demo"],examples:["Lens","Blob","Tile","Orb","Sheen"]},
+
+  // Icons Fonts Assets
+  {id:"nucleo",cat:"Icons Fonts Assets",name:"nucleoapp",url:"https://nucleoapp.com",blurb:"Icon library with a slick manager app.",tags:["Icons"],examples:["Outline","Solid","Line","Brand","Glyph"]},
+  {id:"notionicons",cat:"Icons Fonts Assets",name:"Notion Icons",url:"https://notionicons.so",blurb:"40k+ copy-paste icons for Notion & web.",tags:["Icons","40k+"],examples:["Arrow","Star","Heart","Search","Home"]},
+  {id:"fontshare",cat:"Icons Fonts Assets",name:"Fontshare",url:"https://fontshare.com",blurb:"Free font foundry (Indian Type Foundry) — powers this page's type.",tags:["Fonts","Free"],examples:["Clash Display","General Sans","Satoshi","Switzer","Cabinet"]},
+  {id:"hottype",cat:"Icons Fonts Assets",name:"Hot Type",url:"https://hottype.co",blurb:"Independent type foundry.",tags:["Foundry"],examples:["Display","Serif","Mono","Grotesk","Variable"]},
+  {id:"variabletype",cat:"Icons Fonts Assets",name:"Variable Type",url:"https://www.myfonts.com/collections/variable-type-foundry",blurb:"Variable Type foundry — single-file variable fonts.",tags:["Variable"],examples:["Weight axis","Width axis","Slant","Optical","Italic"]},
+  {id:"uncut",cat:"Icons Fonts Assets",name:"UNCUT",url:"https://uncut.wtf",blurb:"Font studio with characterful display faces.",tags:["Studio"],examples:["UNCUT SANS","FAT","GROTESK","MONO","Display"]},
+  {id:"svgpattern",cat:"Icons Fonts Assets",name:"SVG Pattern Builder",url:"https://svg.designcode.io",blurb:"Build SVG patterns online and export.",tags:["SVG","Patterns"],examples:["Dots","Triangles","Grid","Waves","Scales"]},
+  {id:"svgshaders",cat:"Icons Fonts Assets",name:"SVG Shaders",url:"https://svg-shaders.vercel.app",blurb:"SVG shader effects — generative filters in pure SVG.",tags:["SVG","Shaders"],examples:["Turbulence","Displace","Goo","Glow","Gradient"]},
+  {id:"mapcn",cat:"Icons Fonts Assets",name:"mapcn",url:"https://github.com/AnmolSaini16/mapcn",blurb:"Beautiful Mapbox/map components for React (needs a token — wrapped here by Leaflet).",tags:["React","Mapbox"],examples:["Marker","Popup","Cluster","Layer","Route"]},
+
+  // Inspiration
+  {id:"codrops",cat:"Inspiration",name:"Codrops",url:"https://tympanus.net/codrops",blurb:"Frontend demos and tutorials — the OG inspiration hub.",tags:["Tutorials"],examples:["Demo","Snippet","Article","Blueprint","Playground"]},
+  {id:"curationsupply",cat:"Inspiration",name:"Curations Supply",url:"https://curations.supply",blurb:"Curated directory of design curations.",tags:["Directory"],examples:["Agencies","Studios","Type","Color","3D"]},
+  {id:"curateddesign",cat:"Inspiration",name:"Curated Design",url:"https://craftwork.design/curated/websites",blurb:"Curated website inspiration.",tags:["Websites"],examples:["Awwwards","Minimal","Brutalist","Editorial","Portfolio"]},
+  {id:"brandfetch",cat:"Inspiration",name:"Brandfetch",url:"https://brandfetch.com",blurb:"Brand assets — logos, colors, fonts in one place.",tags:["Brand"],examples:["Logo","Colors","Fonts","Voice","Assets"]},
+
+  // AI Tools
+  {id:"brik",cat:"AI Tools",name:"Brik Space",url:"https://brik.space",blurb:"AI design space — generate layouts & assets from prompts.",tags:["AI","Design"],examples:["Layout","Logo","Poster","UI","Brand"]},
+  {id:"swishy",cat:"AI Tools",name:"Swishy AI",url:"https://www.swishy.ai",blurb:"AI creative tool for motion & visuals.",tags:["AI","Creative"],examples:["Loop","Morph","Text","Logo","BG"]},
+  {id:"morflax",cat:"AI Tools",name:"Morflax",url:"https://morflax.com",blurb:"3D / mockup / design from a prompt (@morflax_com).",tags:["AI","3D"],examples:["Mockup","3D icon","Scene","Rotate","Export"]},
+  {id:"unicorn",cat:"AI Tools",name:"Unicorn Studio",url:"https://www.unicorn.studio",blurb:"No-code WebGL scenes from a prompt (@hiunicornstudio).",tags:["AI","WebGL"],examples:["Scene","Particle","Loop","Hover","Reactive"]},
+  {id:"spline",cat:"AI Tools",name:"Spline",url:"https://spline.design",blurb:"3D design + real-time web, with AI generation (@splinetool).",tags:["AI","3D"],examples:["Object","Character","Scene","Interactive","Export"]},
+];
+
+/* ===================== GALLERY MACHINES ===================== */
+// Each returns array of {label, sub, html} where html is the live tile inner content.
+// We keep it deterministic and safe (no external fetch).
+function gButtons(d){return d.examples.map(n=>({label:n,sub:"component",html:`<button class="demo-btn ${pick(['grad','outline','pill','ghost','danger'])}">${n}</button>`}));}
+function gIcons(d){const paths=[iconHeart,iconStar,iconBolt,iconBell,iconSearch,iconHome,iconCheck,iconArrow];return d.examples.map((n,i)=>({label:n,sub:"icon",html:`<div class="icon-chip">${paths[i%paths.length]}</div>`}));}
+function gHover(d){const fx=['lift','glow','sheen','zoom','outline'];return d.examples.map((n,i)=>({label:n,sub:"hover",html:`<div class="hover-box" data-fx="${fx[i%fx.length]}">${n.slice(0,2).toUpperCase()}</div>`}));}
+function gShader(d){const palettes=[['#7c5cff','#19d3da'],['#ff5c9d','#ffd166'],['#19d3da','#7c5cff'],['#ff5c9d','#7c5cff'],['#ffd166','#19d3da']];return d.examples.map((n,i)=>({label:n,sub:"shader",html:`<canvas class="shader-mini" data-pal="${palettes[i%palettes.length].join(',')}"></canvas>`}));}
+function gFonts(d){
+  const fam={'Fontshare':'Clash Display','Hot Type':'Georgia','Variable Type':'Arial','UNCUT':'Impact','fontshare':'Clash Display'};
+  return d.examples.map(n=>({label:n,sub:"specimen",html:`<div class="font-card"><div class="big" style="font-family:${n==='Clash Display'||n==='General Sans'||n==='Satoshi'?'"'+n+'"':'"Clash Display",serif'}">Ag</div><div class="small">${n}</div></div>`}));
+}
+function gGlass(d){return d.examples.map(n=>({label:n,sub:"glass",html:`<div class="glass-mini" style="background:${glassBg(n)}">${n}</div>`}));}
+function gMap(d){return d.examples.map(n=>({label:n,sub:"map",html:`<div class="map-mini"><div class="map-pin"></div></div>`}));}
+function gAI(d){const verbs=['Generate','Render','Compose','Animate','Export'];return d.examples.map((n,i)=>({label:n,sub:"prompt",html:`<div class="ai-mini"><span>${verbs[i%verbs.length]} “${n}”</span></div>`}));}
+function gThree(d){const forms=['knot','box','sphere','torus','text'];return d.examples.map((n,i)=>({label:n,sub:"3D",html:`<div class="three-mini">${threeGlyph(forms[i%forms.length])}</div>`}));}
+function gMotion(d){return d.examples.map(n=>({label:n,sub:"motion",html:`<div class="hover-box" data-fx="lift" style="background:linear-gradient(135deg,var(--accent-2),var(--accent))">${n.slice(0,2).toUpperCase()}</div>`}));}
+function gDefault(d){return d.examples.map(n=>({label:n,sub:"example",html:`<div class="font-card"><div class="big" style="font-size:1rem">${n}</div><div class="small">${d.cat}</div></div>`}));}
+
+const MACHINES={
+  "UI Libraries":gButtons,"Motion & Animations":gMotion,"Micro Interactions":gHover,
+  "Shaders & Effects":gShader,"Three.js":gThree,"Glass / Textures":gGlass,
+  "Icons Fonts Assets":gIcons,"Inspiration":gDefault,"AI Tools":gAI
+};
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function pickSafe(a,i){return a[i%a.length];}
+function glassBg(n){const m={'Frost':'rgba(255,255,255,.12)','Refraction':'rgba(124,92,255,.18)','Blur':'rgba(25,211,218,.15)','Displace':'rgba(255,92,157,.15)','Edge':'rgba(255,209,102,.18)','Lens':'rgba(255,255,255,.1)','Blob':'rgba(124,92,255,.2)','Tile':'rgba(25,211,218,.12)','Orb':'rgba(255,92,157,.18)','Sheen':'rgba(255,255,255,.14)','Card':'rgba(255,255,255,.08)','Nav':'rgba(124,92,255,.14)','Button':'rgba(25,211,218,.16)','Panel':'rgba(255,92,157,.12)','Modal':'rgba(255,255,255,.1)'};return m[n]||'rgba(255,255,255,.1)';}
+function threeGlyph(f){const m={'knot':'❋','box':'◼','sphere':'●','torus':'◯','text':'A'};return `<span style="font-size:2.2rem;color:var(--accent-2)">${m[f]||'❋'}</span>`;}
+
+/* inline icon paths */
+const iconHeart='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9C.5 8 2.5 4 6 4c2 0 3 1 4 2 1-1 2-2 4-2 3.5 0 5.5 4 3.5 8C19 16.5 12 21 12 21z"/></svg>';
+const iconStar='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L2 9.5 9 9z"/></svg>';
+const iconBolt='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
+const iconBell='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+const iconSearch='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>';
+const iconHome='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
+const iconCheck='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
+const iconArrow='<svg class="live-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* mini shader tile renderer */
+function paintMiniShader(cv){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=cv.clientWidth*dpr; cv.height=cv.clientHeight*dpr;
+  let gl=(typeof cv.getContext==='function')?cv.getContext('webgl'):null;
+  if(!gl){cv.style.background='linear-gradient(135deg,'+cv.dataset.pal+')';return;}
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs='precision highp float;uniform vec2 u_res;uniform float u_t;uniform vec3 a;uniform vec3 b;void main(){vec2 uv=gl_FragCoord.xy/u_res;float n=.5+.5*sin(uv.x*6.+u_t)*cos(uv.y*6.-u_t*1.3);vec3 c=mix(a,b,clamp(n,0.,1.));gl_FragColor=vec4(c,1.);}';
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;};
+  const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  const ur=gl.getUniformLocation(pr,'u_res'),ut=gl.getUniformLocation(pr,'u_t'),ua=gl.getUniformLocation(pr,'a'),ub=gl.getUniformLocation(pr,'b');
+  gl.viewport(0,0,cv.width,cv.height);
+  const pal=cv.dataset.pal.split(',');const pa=hex2rgb(pal[0]),pb=hex2rgb(pal[1]);
+  const t0=performance.now();
+  (function loop(){gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,(performance.now()-t0)/1400);gl.uniform3fv(ua,pa);gl.uniform3fv(ub,pb);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(loop);})();
+}
+function hex2rgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];}
+
+/* ===================== PROMPT GENERATOR ===================== */
+function genPrompt(d){
+  const byCat={
+    "UI Libraries":`Use ${d.name} to build a React + Tailwind section with ${d.examples.slice(0,3).join(', ')} components. Copy the components into my project and make them responsive.`,
+    "Motion & Animations":`Use ${d.name} (${d.url}) to add ${d.examples.slice(0,3).join(', ')} motion to my UI. Wire it up with one-line / declarative code and respect prefers-reduced-motion.`,
+    "Micro Interactions":`Use ${d.name} to add ${d.examples.slice(0,2).join(' + ')} micro-interactions (${d.tags.join(', ')}) to my page for a premium feel.`,
+    "Shaders & Effects":`Use ${d.name} to generate an animated ${d.examples[0].toLowerCase()} background shader and drop it behind my hero section. Keep it GPU-light.`,
+    "Three.js":`Use ${d.name} to render a ${d.examples[0].toLowerCase()} scene in Three.js/WebGPU and make it react to pointer input.`,
+    "Glass / Textures":`Use ${d.name} to apply a ${d.examples[0].toLowerCase()} liquid-glass effect to my cards and nav using backdrop-filter / displacement.`,
+    "Icons Fonts Assets":`Pull ${d.name} assets (${d.tags.join(', ')}) into my project — grab ${d.examples.slice(0,3).join(', ')} and set up the import.`,
+    "Inspiration":`Study ${d.name} (${d.url}) for ${d.examples.slice(0,3).join(', ')} inspiration and redesign my section in that style.`,
+    "AI Tools":`Use ${d.name} to ${d.examples[0].toLowerCase()} from a prompt and export it for the web (${d.tags.join(', ')}).`
+  };
+  return byCat[d.cat]||`Use ${d.name} (${d.url}) for ${d.examples[0]} in my project.`;
+}
+
+/* ===================== RENDER GRID ===================== */
+const grid=document.getElementById('cardGrid');
+const filtersEl=document.getElementById('filters');
+let activeCat="All";let query="";
+document.getElementById('statTotal').textContent=DATA.length;
+
+CATS.forEach((c,i)=>{}); // noop
+// build filter chips
+const chipAll=document.createElement('div');chipAll.className='chip active';chipAll.textContent='All';chipAll.dataset.cat='All';filtersEl.appendChild(chipAll);
+CATS.forEach(c=>{const n=DATA.filter(d=>d.cat===c).length;const el=document.createElement('div');el.className='chip';el.textContent=`${c} (${n})`;el.dataset.cat=c;filtersEl.appendChild(el);});
+filtersEl.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;activeCat=c.dataset.cat;[...filtersEl.children].forEach(x=>x.classList.toggle('active',x===c));render();});
+
+const searchEl=document.getElementById('search');
+searchEl.addEventListener('input',()=>{query=searchEl.value.toLowerCase().trim();render();});
+
+function render(){
+  const list=DATA.filter(d=>{
+    const catOk=activeCat==='All'||d.cat===activeCat;
+    const qOk=!query||(d.name+d.blurb+d.tags.join(' ')+d.cat).toLowerCase().includes(query);
+    return catOk&&qOk;
+  });
+  document.getElementById('countPill').textContent=list.length+' / '+DATA.length+' sources';
+  grid.innerHTML='';
+  list.forEach(d=>{
+    const el=document.createElement('article');
+    el.className='card reveal';
+    el.innerHTML=`<div class="cat">${d.cat}</div>
+      <h3>${d.name}<span class="arrow">↗</span></h3>
+      <p>${d.blurb}</p>
+      <div class="tags">${d.tags.map(t=>`<span class="tg">${t}</span>`).join('')}</div>
+      <div class="open-hint">click to explore →</div>`;
+    el.addEventListener('click',()=>openModal(d));
+    grid.appendChild(el);
+  });
+  // observe new cards
+  grid.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+render();
+
+/* ===================== MODAL ===================== */
+function openModal(d){
+  const machine=MACHINES[d.cat]||gDefault;
+  let tiles;try{tiles=machine(d);}catch(err){tiles=[{label:'render error',sub:'',html:'<div class="render-err">gallery failed</div>'}];}
+  const prompt=genPrompt(d);
+  modal.innerHTML=`
+    <button class="modal-close" id="mClose">✕</button>
+    <div class="modal-hero">
+      <div class="mcat">${d.cat}</div>
+      <h2>${d.name}</h2>
+      <p>${d.blurb}</p>
+      <a class="mlink" href="${d.url}" target="_blank" rel="noopener">Open source ↗</a>
+    </div>
+    <div class="modal-body">
+      <div class="mprompt">
+        <div class="pb" id="mPrompt">${prompt}</div>
+        <button class="copy-btn" data-copy="mPrompt">Copy</button>
+      </div>
+      <div class="gallery-label">Live example gallery — ${tiles.length} self-demonstrating tiles (${d.cat})</div>
+      <div class="tiles" id="mTiles"></div>
+    </div>`;
+  const tEl=modal.querySelector('#mTiles');
+  tiles.forEach(t=>{
+    const tile=document.createElement('div');tile.className='tile';
+    tile.innerHTML=`<div class="stage">${t.html}</div><div class="tname">${t.label}<small>${t.sub}</small></div>`;
+    tEl.appendChild(tile);
+    const cv=tile.querySelector('canvas.shader-mini');
+    if(cv){try{paintMiniShader(cv);}catch(e){cv.style.background='linear-gradient(135deg,'+cv.dataset.pal+')';}}
+  });
+  // hover-box demo interactions
+  tEl.querySelectorAll('.hover-box').forEach(h=>{
+    const fx=h.dataset.fx;
+    h.addEventListener('mouseenter',()=>{h.style.transform='translateY(-6px) scale(1.06)';h.style.boxShadow='0 14px 30px -8px var(--accent)';});
+    h.addEventListener('mouseleave',()=>{h.style.transform='';h.style.boxShadow='';});
+  });
+  tEl.querySelectorAll('.demo-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();flash(b);}));
+  modal.querySelector('#mClose').addEventListener('click',closeModal);
+  modalBack.classList.add('open');document.body.style.overflow='hidden';
+}
+function closeModal(){modalBack.classList.remove('open');document.body.style.overflow='';}
+modalBack.addEventListener('click',e=>{if(e.target===modalBack)closeModal();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function flash(b){const o=b.textContent;b.textContent='✓';setTimeout(()=>b.textContent=o,700);}
+
+/* ===================== COPY ===================== */
+function fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-copy]');if(!btn)return;
+  const id=btn.dataset.copy;const text=document.getElementById(id)?.textContent||'';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('Copied!')).catch(()=>{fallbackCopy(text);toast('Copied!');});}
+  else{fallbackCopy(text);toast('Copied!');}
+});
+const toastEl=document.getElementById('toast');let toastT;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),1600);}
+
+/* ===================== SCROLL REVEAL + PROGRESS + SPY ===================== */
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const prog=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement,max=h.scrollHeight-h.clientHeight;prog.style.width=(max>0?h.scrollTop/max*100:0)+'%';},{passive:true});
+
+const spyLinks=[...document.querySelectorAll('nav .links a')];
+const spyIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;spyLinks.forEach(a=>a.classList.toggle('active',a.dataset.spy===id));}}),{threshold:.3});
+['explorer','live','three','maps','footer'].forEach(id=>{const s=document.getElementById(id);if(s)spyIO.observe(s);});
+
+/* ===================== THEME TOGGLE (View Transitions) ===================== */
+const tbtn=document.getElementById('themeBtn'),root=document.documentElement;
+tbtn.onclick=()=>{const n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  const apply=()=>{root.setAttribute('data-theme',n);tbtn.textContent=n==='dark'?'🌙':'☀️';};
+  if(document.startViewTransition){document.startViewTransition(apply);}else{apply();}};
+
+/* ===================== CUSTOM CURSOR ===================== */
+const dot=document.querySelector('.cursor-dot'),ring=document.querySelector('.cursor-ring');
+let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
+(function ringLoop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;requestAnimationFrame(ringLoop);})();
+document.addEventListener('mousedown',()=>ring.style.transform+=' scale(.7)');
+
+/* ===================== WEBGL HERO SHADER ===================== */
+(function(){
+  const c=document.getElementById('shaderCanvas');let gl;
+  try{gl=c.getContext('webgl');}catch(e){}
+  if(!gl){c.style.display='none';return;}
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs='precision highp float;uniform float u_time;uniform vec2 u_res;uniform vec2 u_mouse;vec3 pal(float t){vec3 a=vec3(.486,.361,1.),b=vec3(.098,.827,.855),c=vec3(1.,.361,.616);return t<.5?mix(a,b,t*2.):mix(b,c,(t-.5)*2.);}void main(){vec2 uv=gl_FragCoord.xy/u_res;float t=u_time*.07;float n=.5+.5*sin(uv.x*3.+t)*cos(uv.y*3.-t*1.3);n+=.22*sin(length(uv-.5)*7.-t*2.);vec2 m=u_mouse;float d=distance(uv,m);n+=sin(d*36.-u_time*3.)*exp(-d*4.5)*.16;vec3 col=pal(clamp(n,0.,1.));col*=1.-.32*length(uv-.5);gl_FragColor=vec4(col,1.);}';
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;};
+  const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  const ut=gl.getUniformLocation(pr,'u_time'),ur=gl.getUniformLocation(pr,'u_res');
+  let mxp=.5,myp=.5;addEventListener('mousemove',e=>{mxp=e.clientX/innerWidth;myp=1-e.clientY/innerHeight;});
+  function rs(){const d=Math.min(devicePixelRatio||1,2);c.width=c.clientWidth*d;c.height=c.clientHeight*d;gl.viewport(0,0,c.width,c.height);gl.uniform2f(ur,c.width,c.height);}
+  addEventListener('resize',rs);rs();
+  const s=performance.now();
+  (function f(){gl.uniform1f(ut,(performance.now()-s)/1000);gl.uniform2f(gl.getUniformLocation(pr,'u_mouse'),mxp,myp);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(f);})();
+})();
+
+/* ===================== THREE.JS LIVE SCENE ===================== */
+const THREE_STATE={speed:1,form:'knot',mesh:null,rot:true};
+(function(){
+  if(typeof THREE==='undefined'){const ov=document.querySelector('.three-overlay');if(ov)ov.innerHTML='<h2>3D unavailable</h2><p>Three.js CDN failed to load.</p>';return;}
+  const c=document.getElementById('threeCanvas'),wrap=c.parentElement;
+  const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.z=4.2;
+  const mat=new THREE.MeshStandardMaterial({color:0x7c5cff,emissive:0x19d3da,emissiveIntensity:.55,metalness:.7,roughness:.25});
+  function buildForm(f){let g;if(f==='box')g=new THREE.BoxGeometry(1.4,1.4,1.4,4,4,4);else if(f==='sphere')g=new THREE.SphereGeometry(1.3,48,48);else if(f==='torus')g=new THREE.TorusGeometry(1.2,.42,32,80);else g=new THREE.TorusKnotGeometry(1,.32,180,28);if(THREE_STATE.mesh)sc.remove(THREE_STATE.mesh);THREE_STATE.mesh=new THREE.Mesh(g,mat);sc.add(THREE_STATE.mesh);}
+  buildForm('knot');
+  sc.add(new THREE.AmbientLight(0xffffff,.5));const p=new THREE.PointLight(0x7c5cff,1.4,50);p.position.set(5,4,6);sc.add(p);
+  const p2=new THREE.PointLight(0x19d3da,1.0,50);p2.position.set(-5,-3,-4);sc.add(p2);
+  function rs(){const w=wrap.clientWidth,h=wrap.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  addEventListener('resize',rs);rs();
+  let drag=false,px=0,py=0;
+  c.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;});
+  addEventListener('pointerup',()=>drag=false);
+  addEventListener('pointermove',e=>{if(!drag||!THREE_STATE.mesh)return;THREE_STATE.mesh.rotation.y+=(e.clientX-px)*.005;THREE_STATE.mesh.rotation.x+=(e.clientY-py)*.005;px=e.clientX;py=e.clientY;});
+  const s=performance.now();
+  (function a(){const t=(performance.now()-s)/1000;if(THREE_STATE.mesh&&!drag){THREE_STATE.mesh.rotation.x+=.0035*THREE_STATE.speed;THREE_STATE.mesh.rotation.y+=.0055*THREE_STATE.speed;}mat.emissive.setHSL(.5+(Math.sin(t*.3)+1)/2*.35,.8,.55);r.render(sc,cam);requestAnimationFrame(a);})();
+  // HUD
+  document.querySelectorAll('.hud-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(btn.dataset.form){THREE_STATE.form=btn.dataset.form;buildForm(btn.dataset.form);}
+      if(btn.dataset.speed){THREE_STATE.speed=parseFloat(btn.dataset.speed);}
+    });
+  });
+})();
+
+/* ===================== LEAFLET MAP (token-free) ===================== */
+(function(){
+  const el=document.getElementById('map');
+  if(typeof L==='undefined'){el.innerHTML='<div style="display:grid;place-items:center;height:100%;color:var(--fg-soft)">Leaflet CDN unavailable</div>';return;}
+  const map=L.map(el,{scrollWheelZoom:false}).setView([40.7128,-74.0060],12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  L.circleMarker([40.7128,-74.0060],{radius:9,color:'#7c5cff',fillColor:'#19d3da',fillOpacity:.9,weight:3}).addTo(map).bindPopup('VibeStack HQ — token-free Leaflet map');
+  L.circleMarker([51.5074,-0.1278],{radius:7,color:'#ff5c9d',fillColor:'#ffd166',fillOpacity:.85,weight:2}).addTo(map).bindPopup('London node');
+  L.circleMarker([35.6762,139.6503],{radius:7,color:'#19d3da',fillColor:'#7c5cff',fillOpacity:.85,weight:2}).addTo(map).bindPopup('Tokyo node');
+  setTimeout(()=>map.invalidateSize(),300);
+})();
+
+/* ===================== FOOTER INDEX ===================== */
+(function(){
+  const fg=document.getElementById('footGrid');
+  CATS.forEach(cat=>{
+    const col=document.createElement('div');col.className='foot-col';
+    const items=DATA.filter(d=>d.cat===cat);
+    col.innerHTML=`<h4>${cat}</h4>`+items.map(d=>`<a href="${d.url}" target="_blank" rel="noopener">${d.name} ↗</a>`).join('');
+    fg.appendChild(col);
+  });
+})();
+</script>
+</body>
+</html>
